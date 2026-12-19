@@ -16,4 +16,4 @@ Sitio paródico de una sola página, publicado en `https://news.dev.ar`. Desde l
 
 ## Licencia
 
-Contenido bajo [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), declarado en el footer de `index.html`.
+Contenido bajo [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Texto completo en [LICENCE.md](LICENCE.md); también declarado en el footer de `index.html`.
