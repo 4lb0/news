@@ -128,6 +128,7 @@
       text-align: center;
     }
     .site-footer a { color: inherit; }
+    .site-footer div + div { margin-block-start: 0.25rem; }
     .result { margin-block-start: 0.9rem; display: grid; gap: 0.75rem; }
     .copy-row { display: grid; gap: 0.3rem; }
     .copy-row label { font: 600 0.85rem/1.3 system-ui, sans-serif; color: var(--muted); }
@@ -459,13 +460,24 @@
         });
 
         const footer = el('footer', { class: 'site-footer' }, [
-          document.createTextNode('Licencia: '),
-          el('a', {
-            href: 'https://creativecommons.org/',
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            text: 'Creative Commons'
-          })
+          el('div', {}, [
+            document.createTextNode('Hecho solo para romper los 🥚🥚 por '),
+            el('a', {
+              href: 'https://albo.ar',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: 'Albo'
+            })
+          ]),
+          el('div', {}, [
+            document.createTextNode('Licencia: '),
+            el('a', {
+              href: 'https://creativecommons.org/',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: 'Creative Commons'
+            })
+          ])
         ]);
 
         root.replaceChildren(
