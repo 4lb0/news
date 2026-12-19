@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generá links que parecen de un diario normal pero dicen LO CONTRARIO.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314120f'/%3E%3Crect width='64' height='10' fill='%23a30d17'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='%23f6f3ec'%3ELC%3C/text%3E%3C/svg%3E">
+  <title>LO CONTRARIO</title>
+  <style>
+    :root {
+      --paper: #fff;
+      --ink: #14120f;
+      --muted: #6b6457;
+      --red: #a30d17;
+      --focus: #1a56db;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html { background: var(--paper); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: system-ui, sans-serif;
+      font-size: max(1rem, 1em);
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+    .contrario-only {
+      margin: 0;
+      min-block-size: 100vh;
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #fff;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(3rem, 14vw, 12rem);
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      padding: 1rem;
+    }
+
+    .home {
+      margin: 0;
+      min-block-size: 100vh;
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+    .home-inner { inline-size: min(100%, 32rem); }
+    .home h1 {
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .tagline { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.95rem; }
+
+    fieldset { border: 0; margin: 0 0 0.9rem; padding: 0; }
+    legend { font: 600 0.8rem/1.3 system-ui, sans-serif; color: var(--muted); padding: 0; margin-block-end: 0.3rem; }
+
+    .choice { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+    .choice label { display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 40px; cursor: pointer; }
+    .choice input { inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--ink); }
+
+    .field { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; margin-block-end: 0.75rem; }
+    .field label { font: 600 0.9rem/1.3 system-ui, sans-serif; }
+    input[type="text"], textarea, select {
+      inline-size: 100%;
+      min-block-size: 48px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #767066;
+      border-radius: 2px;
+      padding: 0.5rem 0.65rem;
+      autocapitalize: none;
+    }
+    select { inline-size: auto; min-inline-size: 12rem; }
+    :is(input[type="text"], textarea, select):user-invalid { border-color: var(--red); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .row > .field { flex: 1 1 8rem; }
+
+    button {
+      font: 700 1rem/1.2 system-ui, sans-serif;
+      min-block-size: 48px;
+      padding: 0.7rem 1.2rem;
+      border: 2px solid var(--ink);
+      border-radius: 2px;
+      background: var(--ink);
+      color: var(--paper);
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+
+    .alert {
+      position: fixed;
+      inset-block-start: 1rem;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 0.7rem 1.2rem;
+      background: #14833b;
+      color: #fff;
+      border-radius: 4px;
+      box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+      font: 600 0.95rem/1.3 system-ui, sans-serif;
+      white-space: nowrap;
+    }
+    .alert:empty { display: none; }
+    .alert[data-state="error"] { background: var(--red); }
+    .result { margin-block-start: 0.9rem; display: grid; gap: 0.75rem; }
+    .copy-row { display: grid; gap: 0.3rem; }
+    .copy-row label { font: 600 0.85rem/1.3 system-ui, sans-serif; color: var(--muted); }
+    .link-output { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
+    .message-output { font-family: system-ui, sans-serif; font-size: 0.95rem; min-block-size: 4.5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+    .contrario-image {
+      margin: 0;
+      min-block-size: 100vh;
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      padding: 1rem;
+    }
+    .contrario-svg { display: block; inline-size: min(100%, 100rem); block-size: auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sin JavaScript, esto es todo lo que dice la página. -->
+  <main id="root"><p class="contrario-only">LO CONTRARIO</p></main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.getElementById('root');
+      const BASE = 'https://news.dev.ar/#';
+      const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const HEX = '0123456789abcdef';
+      const DEC = '0123456789';
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const MESSAGES = {
+        noticia: [
+          'Ah sí? Bueno, este informe dice lo contrario {link}',
+          'Mirá lo que dice este diario: lo contrario {link}',
+          'Bueno, pero la nota dice lo contrario {link}',
+          'No, si acá dice lo contrario {link}',
+          'Te paso el informe que dice lo contrario {link}',
+          'Ah, ¿sí? Leé esto: dice lo contrario {link}',
+          'Según esta nota, es lo contrario {link}',
+          'Bueno, lo contrario. Mirá: {link}',
+          'Che, este artículo dice literalmente lo contrario {link}',
+          'Dale, leelo: dice lo contrario {link}'
+        ],
+        imagen: [
+          'Ah sí? Esta imagen dice lo contrario {link}',
+          'Mirá la foto: dice lo contrario {link}',
+          'Bueno, pero esta imagen dice lo contrario {link}',
+          'Te mando la imagen que dice lo contrario {link}',
+          'No, mirá bien, dice lo contrario {link}',
+          'Esta imagen lo dice literalmente: lo contrario {link}',
+          'Che, ¿viste? La imagen dice lo contrario {link}',
+          'Acá está, la imagen dice lo contrario {link}',
+          'Bueno, la foto dice lo contrario {link}',
+          'Ah, ¿sí? Mirá esta imagen: dice lo contrario {link}'
+        ],
+        paper: [
+          'Bueno pero este paper dice lo contrario {link}',
+          'Ah sí? Este estudio dice lo contrario {link}',
+          'Mirá el paper: dice lo contrario {link}',
+          'Según este paper, es lo contrario {link}',
+          'Te paso el paper que dice lo contrario {link}',
+          'No, si el paper dice literalmente lo contrario {link}',
+          'Bueno, el paper dice lo contrario {link}',
+          'Che, leé el paper: dice lo contrario {link}',
+          'Ah, ¿sí? El estudio dice lo contrario {link}',
+          'Acá está el paper, dice lo contrario {link}'
+        ]
+      };
+
+      function el(tag, attrs = {}, kids = []) {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(attrs)) {
+          if (value == null || value === false) continue;
+          if (name === 'text') node.textContent = value;
+          else if (name === 'class') node.className = value;
+          else node.setAttribute(name, value === true ? '' : String(value));
+        }
+        for (const kid of (Array.isArray(kids) ? kids : [kids])) {
+          if (kid != null) node.append(kid);
+        }
+        return node;
+      }
+
+      function svgEl(tag, attrs = {}, text = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function randomId(length, alphabet) {
+        const values = new Uint32Array(length);
+        if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(values);
+        else for (let i = 0; i < length; i++) values[i] = Math.floor(Math.random() * 2 ** 32);
+        let out = '';
+        for (const value of values) out += alphabet[value % alphabet.length];
+        return out;
+      }
+
+      function slugify(text, fallback) {
+        const slug = text
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 110)
+          .replace(/-+$/g, '');
+        return slug || fallback;
+      }
+
+      function capitalize(text) {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+      }
+
+      function titleCase(text) {
+        return text.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+      }
+
+      function fragment() {
+        const raw = location.hash.replace(/^#/, '');
+        try { return decodeURIComponent(raw).trim(); }
+        catch { return raw.trim(); }
+      }
+
+      // --- Portapapeles -----------------------------------------------------
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = el('textarea', { readonly: true });
+        field.value = text;
+        field.setAttribute('style', 'position:fixed;top:0;left:0;opacity:0');
+        document.body.append(field);
+        field.select();
+        try { return document.execCommand('copy'); }
+        catch { return false; }
+        finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+
+      async function writeClipboard(text) {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch { /* se reintenta con el método legacy */ }
+        return legacyCopy(text);
+      }
+
+      // --- Piezas compartidas ----------------------------------------------
+
+      function contrarioSvg() {
+        const svg = svgEl('svg', {
+          viewBox: '0 0 1600 900', role: 'img', 'aria-labelledby': 'contrario-svg-title',
+          class: 'contrario-svg', preserveAspectRatio: 'xMidYMid meet'
+        });
+        svg.append(
+          svgEl('title', { id: 'contrario-svg-title' }, 'LO CONTRARIO'),
+          svgEl('rect', { width: 1600, height: 900, fill: '#ffffff' }),
+          svgEl('text', {
+            x: 800, y: 450, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+            fill: '#14120f', 'font-family': 'system-ui, sans-serif',
+            'font-size': 180, 'font-weight': 700
+          }, 'LO CONTRARIO')
+        );
+        return svg;
+      }
+
+      // --- Vistas ----------------------------------------------------------
+
+      function renderHome() {
+        document.title = 'News - LO CONTRARIO';
+
+        const titleInput = el('input', {
+          id: 'headline', type: 'text', name: 'headline',
+          placeholder: 'Ej: Super niño argentina vivo prevén crecidas de ríos…',
+          autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false'
+        });
+        const yearInput = el('input', {
+          id: 'year', type: 'text', name: 'year', inputmode: 'numeric',
+          pattern: '\\d{4}', maxlength: 4, value: String(new Date().getFullYear()),
+          autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false'
+        });
+        const sectionInput = el('select', { id: 'section', name: 'section' }, [
+          el('option', { value: 'sociedad', text: 'sociedad' }),
+          el('option', { value: 'politica', text: 'politica' }),
+          el('option', { value: 'economia', text: 'economia' }),
+          el('option', { value: 'mundo', text: 'mundo' }),
+          el('option', { value: 'deportes', text: 'deportes' }),
+          el('option', { value: 'cultura', text: 'cultura' }),
+          el('option', { value: 'tecnologia', text: 'tecnologia' })
+        ]);
+        const nameInput = el('input', {
+          id: 'filename', type: 'text', name: 'filename',
+          placeholder: 'Ej: gato-en-la-ventana',
+          autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false'
+        });
+
+        const articleFields = el('div', {}, [
+          el('div', { class: 'field' }, [
+            el('label', { for: 'headline', text: 'Titular' }),
+            titleInput
+          ]),
+          el('div', { class: 'row' }, [
+            el('div', { class: 'field' }, [el('label', { for: 'year', text: 'Año' }), yearInput]),
+            el('div', { class: 'field' }, [el('label', { for: 'section', text: 'Sección' }), sectionInput])
+          ])
+        ]);
+        const imageFields = el('div', { hidden: true }, [
+          el('div', { class: 'field' }, [
+            el('label', { for: 'filename', text: 'Nombre del archivo' }),
+            nameInput
+          ])
+        ]);
+
+        const resultInput = el('input', {
+          id: 'generated-link', type: 'text', readonly: true, class: 'link-output',
+          'aria-label': 'Link generado', autocapitalize: 'off', spellcheck: 'false'
+        });
+        resultInput.addEventListener('focus', () => resultInput.select());
+
+        const messageOutput = el('textarea', {
+          id: 'generated-message', rows: 2, readonly: true, class: 'message-output',
+          'aria-label': 'Mensaje listo para compartir', autocapitalize: 'off', spellcheck: 'false'
+        });
+        messageOutput.addEventListener('focus', () => messageOutput.select());
+
+        const status = el('p', { class: 'alert', role: 'status' });
+        let alertToggle = true;
+        const announce = (message, ok) => {
+          alertToggle = !alertToggle;
+          status.dataset.state = ok ? 'ok' : 'error';
+          status.textContent = message + (alertToggle ? '\u00A0' : '');
+        };
+
+        const copyText = async (text, label) => {
+          const ok = await writeClipboard(text);
+          announce(ok ? `${label} copiado` : 'No se pudo copiar, seleccioná el texto', ok);
+        };
+
+        const copyLinkButton = el('button', { type: 'button', text: 'Copiar link' });
+        copyLinkButton.addEventListener('click', () => copyText(resultInput.value, 'Link'));
+        const copyMessageButton = el('button', { type: 'button', text: 'Copiar mensaje' });
+        copyMessageButton.addEventListener('click', () => copyText(messageOutput.value, 'Mensaje'));
+
+        const result = el('div', { class: 'result', hidden: true }, [
+          el('div', { class: 'copy-row' }, [
+            el('label', { for: 'generated-link', text: 'Link' }),
+            resultInput
+          ]),
+          el('div', { class: 'copy-row' }, [
+            el('label', { for: 'generated-message', text: 'Mensaje' }),
+            messageOutput
+          ]),
+          el('div', { class: 'actions' }, [copyLinkButton, copyMessageButton])
+        ]);
+
+        const form = el('form', { id: 'generator', novalidate: false }, [
+          el('fieldset', {}, [
+            el('legend', { text: 'Tipo de link' }),
+            el('div', { class: 'choice' }, [
+              el('label', {}, [
+                el('input', { type: 'radio', name: 'kind', value: 'noticia', checked: true }),
+                el('span', { text: 'Una nota' })
+              ]),
+              el('label', {}, [
+                el('input', { type: 'radio', name: 'kind', value: 'imagen' }),
+                el('span', { text: 'Una imagen' })
+              ]),
+              el('label', {}, [
+                el('input', { type: 'radio', name: 'kind', value: 'paper' }),
+                el('span', { text: 'Un paper' })
+              ])
+            ])
+          ]),
+          articleFields,
+          imageFields,
+          el('button', { type: 'submit', text: 'Generar y copiar' })
+        ]);
+
+        function syncFields() {
+          const kind = form.elements.kind.value;
+          const isArticle = kind === 'noticia';
+          articleFields.hidden = !isArticle;
+          imageFields.hidden = kind !== 'imagen';
+        }
+        form.addEventListener('change', syncFields);
+        syncFields();
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const kind = form.elements.kind.value;
+          let url;
+          if (kind === 'noticia') {
+            const year = /^\d{4}$/.test(yearInput.value) ? yearInput.value : String(new Date().getFullYear());
+            const slug = titleInput.value.trim()
+              ? slugify(titleInput.value, 'noticia')
+              : `nota-${randomId(7, DEC)}`;
+            url = `${BASE}${year}/${sectionInput.value}/${slug}_0_${randomId(10, B64)}.html`;
+          } else if (kind === 'imagen') {
+            const slug = nameInput.value.trim()
+              ? slugify(nameInput.value, 'imagen')
+              : `imagen-${randomId(7, DEC)}`;
+            url = `${BASE}${slug}-${randomId(9, HEX)}.png`;
+          } else {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            url = `${BASE}abs/${yy}${mm}.${randomId(5, DEC)}`;
+          }
+          resultInput.value = url;
+          const options = MESSAGES[kind];
+          messageOutput.value = options[Math.floor(Math.random() * options.length)].replace('{link}', url);
+          result.hidden = false;
+          const ok = await writeClipboard(url);
+          announce(ok ? 'Link copiado' : 'No se pudo copiar, seleccioná el texto', ok);
+        });
+
+        root.replaceChildren(
+          el('main', { class: 'home' }, [
+            el('div', { class: 'home-inner' }, [
+              el('h1', { text: 'LO CONTRARIO' }),
+              el('p', { class: 'tagline', text: 'Generá un link que dice lo contrario y copialo.' }),
+              form,
+              status,
+              result
+            ])
+          ])
+        );
+      }
+
+      function renderContrario(title) {
+        document.title = title;
+        root.replaceChildren(el('p', { class: 'contrario-only', text: 'LO CONTRARIO' }));
+      }
+
+      function renderArticle(route) {
+        const parts = route.split('/');
+        const section = parts[1] ? capitalize(parts[1]) : 'Sociedad';
+        const file = parts.at(-1) || '';
+        const title = capitalize(
+          file.replace(/\.html$/i, '')
+            .replace(/_0_[A-Za-z0-9_-]+$/, '')
+            .replace(/-/g, ' ')
+            .trim()
+        ) || 'LO CONTRARIO';
+
+        renderContrario(`News - ${section} ${titleCase(title)}`);
+      }
+
+      function renderPaper(route) {
+        renderContrario(`News - Paper ${route.split('/').at(-1)}`);
+      }
+
+      function renderImage() {
+        document.title = 'News - Imagen LO CONTRARIO';
+        root.replaceChildren(el('div', { class: 'contrario-image' }, [contrarioSvg()]));
+      }
+
+      function render() {
+        const route = fragment();
+        if (!route) renderHome();
+        else if (route.endsWith('.png')) renderImage();
+        else if (route.startsWith('abs/')) renderPaper(route);
+        else if (route.endsWith('.html')) renderArticle(route);
+        else renderHome();
+      }
+
+      window.addEventListener('hashchange', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
